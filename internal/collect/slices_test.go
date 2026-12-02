@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
 
 func Test(t *testing.T) {
-	in := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+	in := lo.Range(10)
 
 	tests := []struct {
 		N        int

@@ -1,8 +1,20 @@
- .PHONY: day1 test
+ .PHONY: test
 
+day%:
+	@cmd=$$(printf './cmd/day%02d' '$*'); \
+	if [ ! -d "$$cmd" ]; then \
+		echo "Day $* is not implemented (yet?)."; \
+		exit 0; \
+	fi; \
+	go -C "$$cmd" run .
 
-day1:
-	go -C ./cmd/day01 run .
+test%:
+	@cmd=$$(printf './cmd/day%02d' '$*'); \
+	if [ ! -d "$$cmd" ]; then \
+		echo "Day $* is not implemented (yet?)."; \
+		exit 0; \
+	fi; \
+	go -C "$$cmd" test .
 
 test:
 	go test ./...

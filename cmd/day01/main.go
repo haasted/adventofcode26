@@ -18,16 +18,14 @@ type gizmo struct {
 }
 
 func main() {
-	var (
-		in = io.LoadInput()
-		m  = make(map[string]int)
-	)
+	in := io.LoadInput()
 
+	counts := make(map[string]int)
 	for _, id := range in {
-		m[id]++
+		counts[id]++
 	}
 
-	list := lo.MapToSlice(m, func(id string, count int) gizmo {
+	list := lo.MapToSlice(counts, func(id string, count int) gizmo {
 		return gizmo{id, count}
 	})
 
