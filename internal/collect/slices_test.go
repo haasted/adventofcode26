@@ -26,3 +26,16 @@ func Test(t *testing.T) {
 		})
 	}
 }
+
+func TestGetOnlyElement(t *testing.T) {
+	assert := assert.New(t)
+	assert.Panics(func() {
+		GetOnlyElement([]int{})
+	})
+
+	assert.Panics(func() {
+		GetOnlyElement([]int{1, 2, 3})
+	})
+
+	assert.Equal(56, GetOnlyElement([]int{56}))
+}
