@@ -14,7 +14,7 @@ test%:
 		echo "Day $* is not implemented (yet?)."; \
 		exit 0; \
 	fi; \
-	go -C "$$cmd" test .
+	go -C "$$cmd" test -v .
 
 test:
-	go test ./...
+	go test -v ./...
