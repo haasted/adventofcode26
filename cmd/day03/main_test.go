@@ -6,6 +6,7 @@ import (
 
 	"github.com/haasted/adventofcode26/internal/strings"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var testcase1 []string = strings.StringToLines(`
@@ -51,7 +52,130 @@ var testcase5 []string = strings.StringToLines(`
 #####
 `)
 
+// Contains no grid aligned squares.
+// Contains one rotated square
+var testcase6 []string = strings.StringToLines(`
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+`)
+
+// Contains one rotated square
+var testcase7 []string = strings.StringToLines(`
+..#..
+.....
+#...#
+.....
+..#..
+`)
+
+// Contains one rotated square
+var testcase8 []string = strings.StringToLines(`
+.#...
+....#
+.....
+#....
+...#.
+`)
+
+// Contains 6 squares in total
+var testcase9 []string = strings.StringToLines(`
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+`)
+
+// Contains 6 squares in total
+var testcase10 []string = strings.StringToLines(`
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+`)
+
+// Contains 5 squares in total
+var testcase11 []string = strings.StringToLines(`
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+`)
+
+// Contains 196 squares in total
+var testcase12 []string = strings.StringToLines(`
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+`)
+
 func TestCountAllSquares(t *testing.T) {
+	tests := []struct {
+		sqCount int
+		grid    []string
+	}{
+		{6, testcase9},
+		{6, testcase10},
+		{5, testcase11},
+		{196, testcase12},
+	}
+
+	for idx, tc := range tests {
+		t.Run(fmt.Sprintf("Test %d", idx), func(t *testing.T) {
+			g := parseMap(tc.grid)
+			rotatedCount := g.countRotatedSquares()
+			alignedCount := g.countGridAlignedSquares()
+			assert.Equal(t, tc.sqCount, rotatedCount+alignedCount)
+		})
+	}
+}
+
+func TestCountAllRotatedSquares(t *testing.T) {
+	tests := []struct {
+		sqCount int
+		grid    []string
+	}{
+		{1, testcase6},
+		{1, testcase7},
+		{1, testcase8},
+	}
+
+	for idx, tc := range tests {
+		t.Run(fmt.Sprintf("Test %d", idx), func(t *testing.T) {
+			g := parseMap(tc.grid)
+			assert.Equal(t, tc.sqCount, g.countRotatedSquares())
+		})
+	}
+}
+
+func TestVerifyRotatedSquare(t *testing.T) {
+	g := parseMap(testcase6)
+	// Point to the top-most and left-most trees
+	assert.True(t, g.verifyRotatedSquare(coord{4, 0}, coord{0, 2}))
+
+	// Modify test data to destroy rotated square
+	require.True(t, g.cells[4][6], "Data unexpected. Modify test.")
+	g.cells[4][6] = false
+
+	assert.False(t, g.verifyRotatedSquare(coord{4, 0}, coord{0, 2}))
+}
+
+func TestCountGridAlignedSquares(t *testing.T) {
 	tests := []struct {
 		sqCount int
 		grid    []string
@@ -66,38 +190,38 @@ func TestCountAllSquares(t *testing.T) {
 	for idx, tc := range tests {
 		t.Run(fmt.Sprintf("Test %d", idx), func(t *testing.T) {
 			g := parseMap(tc.grid)
-			assert.Equal(t, tc.sqCount, g.countAllSquares())
+			assert.Equal(t, tc.sqCount, g.countGridAlignedSquares())
 		})
 	}
 }
 
-func TestCountSquares1(t *testing.T) {
+func TestCountGridAlignedSquares1(t *testing.T) {
 	g := parseMap(testcase1)
 
-	assert.Equal(t, 1, g.countSquaresFrom(0, 0))
-	assert.Equal(t, 0, g.countSquaresFrom(1, 1))
+	assert.Equal(t, 1, g.countGridAlignedSquaresFrom(coord{0, 0}))
+	assert.Equal(t, 0, g.countGridAlignedSquaresFrom(coord{1, 1}))
 }
 
-func TestCountSquares2(t *testing.T) {
+func TestCountGridAlignedSquares2(t *testing.T) {
 	g := parseMap(testcase2)
 
-	assert.Equal(t, 0, g.countSquaresFrom(0, 0))
+	assert.Equal(t, 0, g.countGridAlignedSquaresFrom(coord{0, 0}))
 }
 
-func TestCountSquares3(t *testing.T) {
+func TestCountGridAlignedSquares3(t *testing.T) {
 	g := parseMap(testcase3)
 
-	assert.Equal(t, 1, g.countSquaresFrom(0, 0))
-	assert.Equal(t, 1, g.countSquaresFrom(1, 1))
+	assert.Equal(t, 1, g.countGridAlignedSquaresFrom(coord{0, 0}))
+	assert.Equal(t, 1, g.countGridAlignedSquaresFrom(coord{1, 1}))
 }
-func TestCountSquare4(t *testing.T) {
+func TestCountGridAlignedSquare4(t *testing.T) {
 	g := parseMap(testcase4)
 
-	assert.Equal(t, 2, g.countSquaresFrom(0, 0))
-	assert.Equal(t, 1, g.countSquaresFrom(2, 2))
+	assert.Equal(t, 2, g.countGridAlignedSquaresFrom(coord{0, 0}))
+	assert.Equal(t, 1, g.countGridAlignedSquaresFrom(coord{2, 2}))
 }
 
-func TestIteration(t *testing.T) {
+func TestGridIteration(t *testing.T) {
 	tests := []struct {
 		expectedCount int
 		grid          []string
@@ -113,7 +237,7 @@ func TestIteration(t *testing.T) {
 			g := parseMap(tc.grid)
 
 			treeCount := 0
-			g.iterateTrees(func(x, y int) {
+			g.iterateTrees(func(_ coord) {
 				treeCount++
 			})
 
@@ -129,10 +253,10 @@ func TestParsing1(t *testing.T) {
 
 	assert.Len(g.cells, 5)
 
-	assert.True(g.isTree(0, 0))
-	assert.True(g.isTree(4, 0))
+	assert.True(g.isTree(coord{0, 0}))
+	assert.True(g.isTree(coord{4, 0}))
 
-	assert.False(g.isTree(1, 0))
+	assert.False(g.isTree(coord{1, 0}))
 }
 func TestParsing2(t *testing.T) {
 	assert := assert.New(t)
@@ -141,11 +265,11 @@ func TestParsing2(t *testing.T) {
 
 	assert.Len(g.cells, 5)
 
-	assert.True(g.isTree(0, 0))
-	assert.True(g.isTree(2, 0))
-	assert.True(g.isTree(3, 0))
-	assert.True(g.isTree(4, 0))
+	assert.True(g.isTree(coord{0, 0}))
+	assert.True(g.isTree(coord{2, 0}))
+	assert.True(g.isTree(coord{3, 0}))
+	assert.True(g.isTree(coord{4, 0}))
 
-	assert.False(g.isTree(1, 0))
-	assert.False(g.isTree(0, 1))
+	assert.False(g.isTree(coord{1, 0}))
+	assert.False(g.isTree(coord{0, 1}))
 }
