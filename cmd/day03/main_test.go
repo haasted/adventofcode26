@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var testcase1 []string = strings.StringToLines(`
+var testcase1 = strings.StringToLines(`
 #...#
 .....
 .....
