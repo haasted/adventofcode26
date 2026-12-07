@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/haasted/adventofcode26/internal/strings"
+	strings "github.com/haasted/adventofcode26/internal/stringsx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -1,8 +1,10 @@
-package strings
+package stringsx
 
 import (
+	"strconv"
 	"strings"
 
+	"github.com/haasted/adventofcode26/internal/assertions"
 	"github.com/samber/lo"
 )
 
@@ -16,4 +18,11 @@ func StringToLines(in string) (out []string) {
 	})
 
 	return
+}
+
+// Converts to integer. Panics if impossible
+func ToInt(s string) int {
+	i, err := strconv.Atoi(s)
+	assertions.NoErr(err)
+	return i
 }

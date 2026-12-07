@@ -5,3 +5,9 @@ func NoErr(err error) {
 		panic(err)
 	}
 }
+
+func True(b bool) {
+	if !b {
+		panic("assertion failed")
+	}
+}
