@@ -3,27 +3,22 @@ package collect
 import (
 	"iter"
 	"slices"
-
-	"github.com/samber/lo/mutable"
 )
 
 // Creates all permutations of the input in the given length
 // Allows duplicates
-func Permute[T any](items []T, size int) iter.Seq[T] {
-	cp := make([]T, len(items))
-	copy(cp, items)
-	mutable.Shuffle(cp)
+func Permute[T any](items []T, length int) iter.Seq[[]T] {
+	fn := createIndexGenerator(items, length)
 
-	return func(yield func(T) bool) {
-		for _, val := range cp {
-			if !yield(val) {
+	return func(yield func([]T) bool) {
+		for {
+			overflow, val := fn()
+			if !yield(val) || overflow {
 				return
 			}
 		}
 	}
 }
-
-// TODO Make compatible with iter.seq
 
 type idxGen[T any] func() (bool, []T)
 

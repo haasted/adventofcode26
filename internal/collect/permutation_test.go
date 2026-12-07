@@ -8,10 +8,12 @@ import (
 )
 
 func TestPermutation(t *testing.T) {
-	for v := range Permute([]int{1, 2, 3, 4, 5}, 1) {
-		println(v)
+	count := 0
+	for range Permute([]int{1, 2, 3, 4, 5}, 3) {
+		count++
 	}
 
+	assert.Equal(t, 125, count)
 }
 
 func TestIndexGenerator(t *testing.T) {
