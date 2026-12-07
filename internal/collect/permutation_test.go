@@ -1,9 +1,10 @@
 package collect
 
 import (
-	"fmt"
-	"slices"
+	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestPermutation(t *testing.T) {
@@ -14,54 +15,18 @@ func TestPermutation(t *testing.T) {
 }
 
 func TestIndexGenerator(t *testing.T) {
-	// fn := createFn(5, nil)
-	// fn = createFn(5, fn)
+	input := []string{"a", "b", "c"}
 
-	fn := createIndexGenerator(5, 2)
+	fn := createIndexGenerator(input, 2)
 
-	for range 30 {
+	for _, v := range []string{"aa", "ab", "ac", "ba", "bb", "bc", "ca", "cb", "cc", "aa"} {
 		overflow, res := fn()
-		fmt.Printf("%+v - Overflow? %v\n", res, overflow)
-	}
+		assert.Equal(t, v, strings.Join(res, ""))
 
-}
-
-type idxGen func() (bool, []int)
-
-func createIndexGenerator(maxIndex, size int) (res idxGen) {
-	for range size {
-		res = createFn(maxIndex, res)
-	}
-	return
-}
-
-// TODO Make it iterate through a generic slice
-func createFn(maxIndex int, next idxGen) idxGen {
-	val := 0
-
-	return func() (overflow bool, res []int) {
-		if next == nil {
-			res = []int{val}
-			val++
-			if val == maxIndex {
-				val = 0
-				overflow = true
-			}
-			return
+		if v == "cc" {
+			assert.True(t, overflow)
+		} else {
+			assert.False(t, overflow)
 		}
-
-		overflow, res = next()
-		res = slices.Insert(res, 0, val)
-
-		if overflow {
-			val++
-		}
-
-		if val == maxIndex {
-			val = 0
-			overflow = true
-		}
-
-		return
 	}
 }

@@ -2,6 +2,7 @@ package collect
 
 import (
 	"iter"
+	"slices"
 
 	"github.com/samber/lo/mutable"
 )
@@ -22,15 +23,44 @@ func Permute[T any](items []T, size int) iter.Seq[T] {
 	}
 }
 
-// Feel like I already did this one on day 4...
+// TODO Make compatible with iter.seq
 
-// type tmpt func(int, tmpt)
+type idxGen[T any] func() (bool, []T)
 
-// func tmp(max int, next tmpt) tmpt {
-// 	return func(i int, t tmpt) {
-// 		println(i)
-// 		if next != nil {
-// 			next(max+1, nil)
-// 		}
-// 	}
-// }
+func createIndexGenerator[T any](values []T, size int) (res idxGen[T]) {
+	for range size {
+		res = createFn(values, res)
+	}
+	return
+}
+
+func createFn[T any](values []T, next idxGen[T]) idxGen[T] {
+	index := 0
+
+	return func() (overflow bool, res []T) {
+		if next == nil {
+			res = []T{values[index]}
+			index++
+			if index == len(values) {
+				index = 0
+				overflow = true
+			}
+			return
+		}
+
+		overflow, res = next()
+		res = slices.Insert(res, 0, values[index])
+
+		if overflow {
+			index++
+			overflow = false
+		}
+
+		if index == len(values) {
+			index = 0
+			overflow = true
+		}
+
+		return
+	}
+}
